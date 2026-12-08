@@ -1276,3 +1276,84 @@ a.work-row:hover .work-row-title {
   .apps-card { grid-template-columns: auto 1fr; }
   .apps-card-open { grid-column: 2; }
 }
+
+/* ===================== HISTORY (T-030) ===================== */
+/* Acceso oculto: hongo pixel-art en el panel Proyectos. Cuelga del panel (no del chrome fijo),
+   así viaja con él y respeta su tinta (--fg). */
+.mushroom {
+  position: absolute;
+  left: var(--frame);
+  bottom: calc(var(--frame) + 40px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--tap-lg);
+  height: var(--tap-lg);
+  color: var(--fg);
+}
+
+.mushroom-art {
+  width: 26px;
+  height: auto;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.mushroom:hover .mushroom-art,
+.mushroom:focus-visible .mushroom-art { transform: translateY(-3px); }
+
+.mushroom:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.mu-o { fill: currentColor; }
+.mu-r { fill: var(--accent); }
+.mu-w, .mu-s { fill: var(--paper); }
+
+/* La página: documento normal sobre papel, con la estética del portfolio */
+.history {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--fg);
+}
+
+/* Proporción 4:3 del juego (la que dibuja él mismo), a todo el ancho, sin pasar del alto de la ventana */
+.history-frame {
+  display: block;
+  width: min(100%, calc(100dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+  border: 0;
+  background: var(--black);
+}
+
+.history-rotate { display: none; padding: var(--sp-3) var(--panel-px) 0; }
+
+.history-legend {
+  display: grid;
+  gap: var(--sp-5);
+  max-width: 62ch;
+  margin-inline: auto;
+  padding: var(--sp-8) var(--sp-5) var(--sp-8);
+}
+
+.history-back { justify-self: start; padding-block: var(--sp-2); text-decoration: underline; text-underline-offset: .25em; }
+.history-back:hover { text-decoration-color: var(--accent); }
+.history-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.history-title { font-size: var(--fs-lg); }
+.history-copy { display: grid; gap: var(--sp-4); }
+.history-lead { font-size: var(--fs-body); line-height: 1.6; font-weight: 500; }
+.history-notice { padding-top: var(--sp-4); border-top: 1px solid var(--ink-a16); }
+
+@media (max-width: 768px) {
+  .mushroom { left: 50%; bottom: calc(var(--frame) + 36px); translate: -50% 0; }
+  /* libera una franja bajo la lista para que el hongo no tape filas */
+  .proj-content { height: calc(100% - 44px); }
+}
+
+@media (orientation: portrait) and (max-width: 768px) {
+  .history-rotate { display: block; }
+}
+
+/* Celular horizontal: el juego ocupa toda la ventana; la leyenda queda debajo, con scroll */
+@media (orientation: landscape) and (max-height: 500px) {
+  .history-frame { width: 100%; height: 100dvh; aspect-ratio: auto; }
+}

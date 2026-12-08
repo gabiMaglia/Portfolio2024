@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useUserStore } from "@/store/store";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import MushroomLink from "./mushroom-link";
 
 const thumbOf = (project) => project.img1_pro || project.img2_pro || project.img3_pro || null;
 const hrefOf = (project) => project.deployLink_pro || project.githubLink_pro || null;
@@ -12,6 +13,7 @@ const linkProps = (href) => (href ? { href, target: "_blank", rel: "noreferrer" 
 const ProjectsPanel = ({ index }) => {
   const t = useTranslations("Work");
   const tMeta = useTranslations("Meta");
+  const tHistory = useTranslations("History");
   const projects = useUserStore((state) => state.proyects) || [];
   const [activeId, setActiveId] = useState(null);
   const active = projects.find((project) => project.id === activeId) ?? projects[0];
@@ -100,6 +102,7 @@ const ProjectsPanel = ({ index }) => {
           )}
         </div>
       </div>
+      <MushroomLink label={tHistory("mushroom")} />
     </section>
   );
 };

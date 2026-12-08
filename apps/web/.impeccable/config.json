@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/globals.css"
+        ],
+        "createdAt": "2026-11-12T12:18:19.392Z",
+        "reason": "ADR-005 del portfolio: chrome fijo por glifo con background-clip:text que sigue el color del panel; funcional, no decorativo (misma excepción, ruta relativa a apps/web)"
+      }
+    ]
+  }
+}

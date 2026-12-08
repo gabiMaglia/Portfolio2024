@@ -115,5 +115,16 @@
     "jobTitle": "Fullstack Developer",
     "ogAlt": "Gabriel Maglia — Fullstack Developer. I design and build applications from start to finish.",
     "projectImage": "Screenshot of {title}"
+  },
+  "History": {
+    "title": "Where it all began",
+    "p1": "Before I wrote code for anyone else, I wrote this game for myself. On Saturday mornings, while my partner went off to work, I stayed home with a coffee, a tutorial and a blank screen. I didn't know how to code. I knew I wanted to understand how the things that made me happy as a kid were built, so I picked one: Mario, a ball and a wall of bricks.",
+    "p2": "It took months of Saturdays: bugs I couldn't understand, collisions that went straight through everything, and then one morning the first brick broke exactly where it was supposed to. That moment changed my direction. I found out that what I loved was solving problems, and that I could do it every day.",
+    "p3": "Today I design and build applications end to end. This game is still exactly as I left it: imperfect, honest, and the starting point for everything that came after. Thanks for playing.",
+    "notice": "Personal, non-profit project made for learning and portfolio purposes. Mario, its characters, names, graphics, fonts and music are trademarks and property of Nintendo. This project is not affiliated with, sponsored or endorsed by Nintendo.",
+    "rotateHint": "Turn your phone sideways to play full screen.",
+    "back": "Back to the portfolio",
+    "mushroom": "Where it all began",
+    "frameTitle": "Mario Arkanoid, Gabriel Maglia's first game"
   }
 }

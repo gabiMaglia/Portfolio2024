@@ -115,5 +115,16 @@
     "jobTitle": "Desarrollador Fullstack",
     "ogAlt": "Gabriel Maglia — Desarrollador Fullstack. Diseño y construyo aplicaciones de principio a fin.",
     "projectImage": "Captura de {title}"
+  },
+  "History": {
+    "title": "Así empezó todo",
+    "p1": "Antes de escribir código para otros, escribí este juego para mí. Los sábados a la mañana, mientras mi pareja salía a trabajar, yo me quedaba con un café, un tutorial y una pantalla en negro. No sabía programar. Sabía que quería entender cómo se construían las cosas que me hicieron feliz de chico, así que elegí una: Mario, una pelota y una pared de ladrillos.",
+    "p2": "Fueron meses de sábados: bugs que no entendía, colisiones que atravesaban todo, y una mañana el primer ladrillo se rompió exactamente donde tenía que romperse. Ese momento me cambió el rumbo. Descubrí que lo que me gustaba era resolver problemas, y que podía hacerlo todos los días.",
+    "p3": "Hoy diseño y construyo aplicaciones de principio a fin. Este juego sigue tal cual lo dejé: imperfecto, honesto y el punto de partida de todo lo demás. Gracias por jugarlo.",
+    "notice": "Proyecto personal sin fines de lucro, hecho con fines educativos y de portfolio. Mario, sus personajes, nombres, gráficos, fuentes y música son marcas registradas y propiedad de Nintendo. Este proyecto no está afiliado, patrocinado ni respaldado por Nintendo.",
+    "rotateHint": "Girá el celular para jugar en pantalla grande.",
+    "back": "Volver al portfolio",
+    "mushroom": "Así empezó todo",
+    "frameTitle": "Arkanoid con Mario, el primer juego de Gabriel Maglia"
   }
 }

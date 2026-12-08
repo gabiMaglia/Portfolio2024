@@ -86,3 +86,18 @@ test('T-030: iframe a 100dvh en horizontal, leyenda debajo; hint sólo en vertic
   assert.match(css, /\.history-rotate\s*\{[^}]*display:\s*none/);
   assert.match(css, /@media \(orientation: portrait\) and \(max-width: 768px\)[\s\S]*?\.history-rotate\s*\{[^}]*display:\s*block/);
 });
+
+test('T-031: lámina montada con pie de figura, reusando work-plate-fig', () => {
+  const src = read('app/[locale]/history/page.jsx');
+  assert.match(src, /<figure className="history-plate"/);
+  assert.match(src, /work-plate-fig/);
+  assert.match(src, /Fig\. 00/);
+  const es = msgs('es').History, en = msgs('en').History;
+  assert.equal(es.figNote, 'Primer proyecto · Mario Arkanoid');
+  assert.equal(en.figNote, 'First project · Mario Arkanoid');
+  assert.ok(es.figTitle && en.figTitle);
+  const css = read('app/globals.css');
+  assert.match(css, /\.history-plate\s*\{[^}]*--mat/);
+  // mobile y horizontal bajo: la lámina se desarma
+  assert.match(css, /@media \(max-width: 768px\), \(max-height: 500px\)\s*\{\s*\.history-plate\s*\{\s*display: contents/);
+});

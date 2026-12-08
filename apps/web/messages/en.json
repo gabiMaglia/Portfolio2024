@@ -125,6 +125,8 @@
     "rotateHint": "Turn your phone sideways to play full screen.",
     "back": "Back to the portfolio",
     "mushroom": "Where it all began",
-    "frameTitle": "Mario Arkanoid, Gabriel Maglia's first game"
+    "frameTitle": "Mario Arkanoid, Gabriel Maglia's first game",
+    "figTitle": "Where it all began",
+    "figNote": "First project · Mario Arkanoid"
   }
 }

@@ -18,14 +18,20 @@ export default function HistoryPage({ params: { locale } }) {
 
   return (
     <main className="history p-paper">
-      <iframe
-        className="history-frame"
-        src={GAME_URL}
-        title={t.frameTitle}
-        allow="fullscreen; autoplay; gamepad"
-        allowFullScreen
-        referrerPolicy="no-referrer"
-      />
+      {/* Lámina montada (T-031): mismo lenguaje que la portada de Trabajos; en celular se desarma */}
+      <figure className="history-plate">
+        <iframe
+          className="history-frame"
+          src={GAME_URL}
+          title={t.frameTitle}
+          allow="fullscreen; autoplay; gamepad"
+          allowFullScreen
+          referrerPolicy="no-referrer"
+        />
+        <figcaption className="work-plate-fig history-fig">
+          Fig. 00 — <span className="ser">{t.figTitle}</span> · {t.figNote}
+        </figcaption>
+      </figure>
       <p className="history-rotate t-note">{t.rotateHint}</p>
 
       <article className="history-legend">

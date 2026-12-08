@@ -1314,14 +1314,36 @@ a.work-row:hover .work-row-title {
   color: var(--fg);
 }
 
-/* Proporción 4:3 del juego (la que dibuja él mismo), a todo el ancho, sin pasar del alto de la ventana */
+/* Lámina montada (T-031): paspartú, sombra y pie reusan los tokens de .work-plate.
+   Alto de la lámina = juego 4:3 + paspartú + pie; todo entra en el primer viewport. */
+.history-plate {
+  --mat: clamp(18px, 1.8vw, 32px);
+  --fig-space: 28px;
+  --plate-chrome: calc(var(--mat) * 2 + var(--fig-space));
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - var(--frame) * 2);
+  margin: var(--sp-5) auto 0;
+  padding: var(--mat) var(--mat) calc(var(--mat) + var(--fig-space));
+  background: var(--paper-2);
+  outline: 1px solid var(--ink-a16);
+  outline-offset: -1px;
+}
+
 .history-frame {
   display: block;
-  width: min(100%, calc(100dvh * 4 / 3));
+  /* 4:3 sin recorte: el ancho lo limita el alto disponible, el viewport y un máximo con aire */
+  width: min(1040px, calc((100dvh - var(--sp-5) - var(--plate-chrome) - var(--sp-5)) * 4 / 3), 100vw - var(--frame) * 2 - var(--mat) * 2);
   aspect-ratio: 4 / 3;
-  margin-inline: auto;
   border: 0;
   background: var(--black);
+  box-shadow: 0 14px 22px var(--ink-a16), 0 1px 1px var(--ink-a16);
+}
+
+.history-fig .ser { font-size: var(--fs-body); text-transform: none; letter-spacing: 0; }
+
+@media (max-height: 700px) {
+  .history-plate { --mat: 10px; --fig-space: 0px; margin-top: var(--sp-3); }
 }
 
 .history-rotate { display: none; padding: var(--sp-3) var(--panel-px) 0; }
@@ -1347,6 +1369,13 @@ a.work-row:hover .work-row-title {
   .mushroom { left: 50%; bottom: calc(var(--frame) + 36px); translate: -50% 0; }
   /* libera una franja bajo la lista para que el hongo no tape filas */
   .proj-content { height: calc(100% - 44px); }
+}
+
+/* Celular: sin lámina, el juego a pantalla completa como en T-030 */
+@media (max-width: 768px), (max-height: 500px) {
+  .history-plate { display: contents; }
+  .history-fig { display: none; }
+  .history-frame { width: min(100%, calc(100dvh * 4 / 3)); box-shadow: none; }
 }
 
 @media (orientation: portrait) and (max-width: 768px) {

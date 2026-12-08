@@ -1309,6 +1309,7 @@ a.work-row:hover .work-row-title {
 
 /* La página: documento normal sobre papel, con la estética del portfolio */
 .history {
+  display: flow-root; /* contiene el margen de la lámina: sin franja de body arriba */
   min-height: 100dvh;
   background: var(--paper);
   color: var(--fg);

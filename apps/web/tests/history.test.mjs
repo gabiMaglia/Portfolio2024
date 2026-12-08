@@ -101,3 +101,8 @@ test('T-031: lámina montada con pie de figura, reusando work-plate-fig', () => 
   // mobile y horizontal bajo: la lámina se desarma
   assert.match(css, /@media \(max-width: 768px\), \(max-height: 500px\)\s*\{\s*\.history-plate\s*\{\s*display: contents/);
 });
+
+test('T-031 QA#1: el margen de la lámina no colapsa fuera de main.history (sin franja de body)', () => {
+  const css = read('app/globals.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.history\s*\{[^}]*display:\s*flow-root/);
+});

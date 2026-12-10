@@ -1422,3 +1422,21 @@ a.work-row:hover .work-row-title {
 @media (orientation: landscape) and (max-height: 500px) {
   .history-frame { width: 100%; height: 100dvh; aspect-ratio: auto; }
 }
+
+/* ===================== SIN JAVASCRIPT (T-033) ===================== */
+/* Sin JS nadie escribe --d ni .in-view: el contenido no puede quedar en opacity 0.
+   Va al final para ganar a la columna mobile y al reveal por --d (ADR-004: sigue siendo .reveal la única capa). */
+@media (scripting: none) {
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Desktop sin JS: el track horizontal no se mueve, así que las secciones 2-5 quedan fuera de pantalla.
+   Se apilan en vertical (mobile ya es columna: el rango excluye la query de columna). */
+@media (scripting: none) and (min-width: 769px) and (min-height: 501px) {
+  html, body { height: auto; }
+  #spacer, .pbar, .counter, .hint, .frame--bl, .nav { display: none; }
+  #stage { position: static; overflow: visible; }
+  #track { position: static; display: block; height: auto; will-change: auto; }
+  .pll-back, .pll-mid, .pll-fore { transform: none; }
+  .panel { width: 100%; height: auto; min-height: 100vh; flex: none; }
+}

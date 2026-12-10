@@ -87,3 +87,18 @@ test('stripSurface: fondo según clase de superficie', () => {
   assert.deepEqual(stripSurface('panel p-paper'), { bg: 'var(--paper)' });
   assert.deepEqual(stripSurface(''), { bg: 'var(--paper)' });
 });
+
+test('T-033: sin scripting el .reveal es visible (opacity 1, sin transform), al final del CSS para ganar a la columna', () => {
+  const b = mediaBlock('(scripting: none)');
+  assert.match(b, /\.reveal\s*\{[^}]*opacity:\s*1\s*;/);
+  assert.match(b, /\.reveal\s*\{[^}]*transform:\s*none\s*;/);
+  assert.ok(css.indexOf('@media (scripting: none) {') > css.indexOf('@media (prefers-reduced-motion: reduce) {'));
+  assert.ok(css.indexOf('@media (scripting: none) {') > css.indexOf(`@media ${COLUMN_QUERY} {`));
+});
+
+test('T-033: desktop sin scripting apila los panels (el track horizontal no se mueve sin JS)', () => {
+  const b = mediaBlock('(scripting: none) and (min-width: 769px) and (min-height: 501px)');
+  assert.match(b, /#stage\s*\{[^}]*position:\s*static/);
+  assert.match(b, /#track\s*\{[^}]*display:\s*block/);
+  assert.match(b, /\.panel\s*\{[^}]*height:\s*auto/);
+});

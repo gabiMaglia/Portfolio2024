@@ -183,7 +183,11 @@ test('ADR-005: descendientes de .ui-ink no fijan opacity/transform/filter/blend/
 test('ADR-006: .reveal sin transition/transition-delay de opacity/transform ni selectores [data-active', () => {
   for (const { sel, body } of ruleList()) {
     const hitsReveal = sel.split(',').some((one) => /\.reveal\b/.test(one.trim().split(/[\s>+~]+/).pop()));
-    if (hitsReveal) assert.doesNotMatch(body, /(^|[;\s])transition(-[\w]+)?\s*:/, `transition en ${sel}`);
+    // ADR-007: sólo en la columna móvil, fade de opacity con stagger (sin transform ni --d)
+    const adr7 = body
+      .replace(/transition\s*:\s*opacity\b[^;]*;/, '')
+      .replace(/transition-delay\s*:\s*calc\(var\(--stagger\)[^;]*;/, '');
+    if (hitsReveal) assert.doesNotMatch(adr7, /(^|[;\s])transition(-[\w]+)?\s*:/, `transition en ${sel}`);
     if (/\[data-active/.test(sel)) assert.doesNotMatch(sel, /\.reveal|\.d[1-4]/, `data-active alcanza .reveal: ${sel}`);
   }
   assert.doesNotMatch(css, /data-active/);
@@ -258,8 +262,8 @@ test('T-012: el shell separa gestos con wheelRoute/inHScroll y el snap usa el tw
   assert.match(src, /easeSnap\(/);
 });
 
-test('T-021: mobile = láminas apiladas con scroll interno, sin portada', () => {
-  const mobile = /@media \(max-width: 768px\) \{[\s\S]*$/.exec(css)?.[0] ?? '';
+test('T-021 (ADR-007): mobile = láminas apiladas en la columna, sin portada', () => {
+  const mobile = /@media \(max-width: 768px\), \(max-height: 500px\) \{[\s\S]*$/.exec(css)?.[0] ?? '';
   assert.match(mobile, /\.work-plate\s*\{[^}]*display:\s*none/);
   assert.match(mobile, /\.work-row-detail\s*\{[^}]*position:\s*static/);
   assert.match(css, /\.work-index\s*\{[^}]*overflow-y:\s*auto/);

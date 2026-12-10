@@ -217,6 +217,9 @@ a { color: inherit; }
 
 .frame a { pointer-events: auto; color: inherit; text-decoration: none; }
 
+/* franja fija de móvil: sólo existe en la columna (ver bloque MOBILE) */
+.strip { display: none; }
+
 .frame--tl { top: var(--frame); left: var(--frame); }
 .frame--tr {
   top: var(--frame);
@@ -1073,14 +1076,17 @@ a.work-row:hover .work-row-title {
 .contact-foot { margin-top: var(--sp-fl-l); }
 
 /* ===================== MOBILE ===================== */
-/* Los tamaños y el padding del panel se redefinen como tokens: las reglas de
+/* ADR-007: columna con scroll nativo. Misma query que lib/column-mode.mjs (COLUMN_QUERY).
+   Los tamaños y el padding del panel se redefinen como tokens: las reglas de
    abajo ya no necesitan !important (no hay style inline que pisar). */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) {
   :root {
     --frame: 18px;
-    --panel-pt: 72px;
+    --strip-h: calc(var(--sp-7) + var(--sp-2));
+    --strip-bg: var(--paper);
+    --panel-pt: calc(var(--strip-h) + var(--sp-4));
     --panel-px: 22px;
-    --panel-pb: 52px;
+    --panel-pb: var(--sp-8);
     --fs-sm: 12px;
     --fs-body: .95rem;
     --fs-lg: clamp(1.4rem, 6.5vw, 1.8rem);
@@ -1088,17 +1094,63 @@ a.work-row:hover .work-row-title {
     --fs-hero: clamp(2.6rem, 12vw, 4.2rem);
   }
 
-  /* kill parallax — horizontal shifts during swipe look broken on mobile */
+  html, body { height: auto; }
+
+  /* Sin motor horizontal: stage, track y spacer dejan de existir como mecanismo */
+  #spacer, .pbar, .counter, .hint, .frame--bl { display: none; }
+  #stage { position: static; overflow: visible; }
+  #stage::after { display: none; }
+  #track { position: static; display: block; height: auto; width: 100%; will-change: auto; transform: none; }
   .pll-back, .pll-mid, .pll-fore { transform: none; }
 
-  /* panels: stretch so single child fills the full height */
-  .panel { align-items: stretch; }
+  .panel {
+    width: 100%;
+    height: auto;
+    flex: none;
+    overflow: clip;
+    align-items: stretch;
+  }
+  .panel::before { display: none; }
+  #track > .panel:first-child { min-height: 100svh; }
+
+  /* Franja fija: logo + switch sobre el fondo de la sección que tiene debajo */
+  .strip {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--strip-h);
+    background: var(--strip-bg);
+    z-index: 59;
+    pointer-events: none;
+  }
+  .frame--tl, .frame--tr {
+    top: 0;
+    height: var(--strip-h);
+    display: flex;
+    align-items: center;
+  }
+  .frame--tl { left: var(--panel-px); }
+  .frame--tr { right: var(--panel-px); }
+  .sig { min-height: var(--tap-lg); }
+
+  /* Reveal: fade simple al entrar en el viewport (IntersectionObserver), sin desplazamiento.
+     El hero ya está a la vista: no espera al JS. ADR-004: sigue siendo la única capa. */
+  .reveal {
+    opacity: 0;
+    transform: none;
+    transition: opacity var(--dur-slow) var(--ease);
+    transition-delay: calc(var(--stagger) * var(--n, 0));
+  }
+  .reveal.in-view,
+  #track > .panel:first-child .reveal { opacity: 1; }
+  #track > .panel:first-child .reveal { animation: none; }
 
   /* ── HERO ─────────────────────────────────────────── */
   /* kicker pinned top, hero-meta pinned bottom; hero-mid centrado en el medio
      vía auto-margins (los auto-margins absorben el espacio libre del flex;
      por eso no hay justify-content en .hero-wrap, D-04) */
-  .hero-wrap { max-width: 100%; }
+  /* gap: en pantallas bajas (celular horizontal) los tres bloques no se tocan */
+  .hero-wrap { max-width: 100%; gap: var(--sp-5); }
 
   .hero-mid {
     display: flex;
@@ -1124,9 +1176,6 @@ a.work-row:hover .work-row-title {
     height: auto;
     align-content: start;
     gap: var(--sp-5);
-    overflow-y: auto;
-    max-height: 100%;
-    padding-bottom: var(--sp-2);
   }
 
   .about-left { gap: var(--sp-4); }
@@ -1146,17 +1195,16 @@ a.work-row:hover .work-row-title {
     flex: none;
     flex-direction: column;
     width: 100vw;
-    height: 100%;
+    height: auto;
     margin-inline: calc(var(--panel-px) * -1);
-    overflow: hidden;
   }
 
   .proj-head { flex-shrink: 0; padding-inline: var(--panel-px); }
 
-  .proj-grid-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .work-stage { display: flex; flex: 1; min-height: 0; height: auto; }
+  .proj-grid-wrap { display: flex; flex-direction: column; }
+  .work-stage { display: flex; height: auto; }
   .work-plate { display: none; }
-  .work-index { flex: 1; padding-bottom: var(--sp-4); border-top: 0; scrollbar-width: none; }
+  .work-index { flex: 1; overflow: visible; border-top: 0; }
 
   .work-row {
     display: grid;
@@ -1202,18 +1250,10 @@ a.work-row:hover .work-row-title {
   .exp-content {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    overflow: hidden;
+    height: auto;
   }
 
-  .exp-header { flex-shrink: 0; }
-
-  /* Arranca arriba, pegada a su regla; si no entra, scrollea completa. */
-  .exp-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
+  .exp-list { overflow: visible; }
 
   .exp-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1225,21 +1265,17 @@ a.work-row:hover .work-row-title {
   .exp-desc { margin-top: var(--sp-1); }
 
   /* ── CONTACT ───────────────────────────────────────── */
-  /* mismo centrado seguro que la lista de experiencia */
-  .contact-wrap {
-    overflow-y: auto;
-    max-height: 100%;
-    padding-bottom: var(--sp-2);
-  }
+  .contact-wrap { height: auto; }
 
-  .contact-wrap > :first-child { margin-top: auto; }
-  .contact-wrap > :last-child { margin-bottom: auto; }
+  /* áreas táctiles >=44px sin mover el diseño: crecen en alto, no en gap visual */
+  .contact-socials { gap: 0 var(--sp-5); align-items: center; }
+  .social-name, .email-link { display: inline-flex; align-items: center; min-height: var(--tap-lg); }
+  /* link en línea dentro de un párrafo: el padding agranda el área táctil sin romper la línea */
+  .foot-link { padding-block: var(--sp-4); }
+  .nav button { display: inline-flex; align-items: center; min-height: var(--tap-lg); }
 
   .contact-socials { gap: var(--sp-4); }
 
-  /* ── FIXED UI ──────────────────────────────────────── */
-  .pbar { bottom: calc(var(--frame) + 22px); }
-  .hint { display: none; }
 }
 
 /* táctil: no hay hover que revele la flecha, siempre visible */
@@ -1366,10 +1402,9 @@ a.work-row:hover .work-row-title {
 .history-lead { font-size: var(--fs-body); line-height: 1.6; font-weight: 500; }
 .history-notice { padding-top: var(--sp-4); border-top: 1px solid var(--ink-a16); }
 
-@media (max-width: 768px) {
-  .mushroom { left: 50%; bottom: calc(var(--frame) + 36px); translate: -50% 0; }
-  /* libera una franja bajo la lista para que el hongo no tape filas */
-  .proj-content { height: calc(100% - 44px); }
+@media (max-width: 768px), (max-height: 500px) {
+  /* el hongo cierra el panel Proyectos dentro de su padding inferior: no pisa filas */
+  .mushroom { left: 50%; bottom: var(--sp-2); translate: -50% 0; }
 }
 
 /* Celular: sin lámina, el juego a pantalla completa como en T-030 */

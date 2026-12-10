@@ -6,6 +6,7 @@ import { isInteractiveTarget } from "@/lib/keyboard.mjs";
 import { chromeSegments, snapTargetIdx, shouldSkipSnap, isSingleTouch, snapDurationMs, easeSnap } from "@/lib/scroll-motion.mjs";
 import { wheelRoute, inHScroll } from "@/lib/carousel.mjs";
 import { PANEL_IDS, panelIndexFromHash } from "@/lib/panel-hash.mjs";
+import { COLUMN_QUERY, panelUnderStrip, stripSurface } from "@/lib/column-mode.mjs";
 import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect";
 import LocaleSwitcher from "./localeSwitcher";
 import SkipLink from "./skip-link";
@@ -32,12 +33,101 @@ const PortfolioShell = () => {
   const spacerRef = useRef(null);
   const [active, setActive] = useState(0);
 
-  // Layout effect: al llegar con #panel (cambio de idioma) el track se posiciona antes del
-  // primer paint, sin mostrar un frame del hero.
-  useIsomorphicLayoutEffect(() => {
+  const modeRef = useRef("horizontal");
+
+  // Móvil (ADR-007): columna con scroll nativo. El CSS ya la dibuja desde el primer paint;
+  // acá sólo se monta lo que el CSS no puede: reveal por intersección, tinta/fondo de la
+  // franja según la sección de abajo y el scroll inicial al #hash. Sin wheel/touch/scroll.
+  const mountColumn = () => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    modeRef.current = "column";
+    const panelEls = Array.from(track.querySelectorAll("[data-d-panel]"));
+    const root = document.documentElement;
+    const followEls = Array.from(document.querySelectorAll("[data-ui-follow]"));
+
+    // Sin motor horizontal: ningún panel queda inert ni con posición heredada
+    panelEls.forEach((el) => {
+      el.removeAttribute("inert");
+      el.style.removeProperty("--d");
+    });
+
+    const inkOf = (el) => {
+      const ui = el.getAttribute("data-ui");
+      return ui === "ink" ? "var(--ink)" : ui === "accent" ? "var(--accent-ink)" : "var(--paper)";
+    };
+
+    const paintStrip = (idx) => {
+      const el = panelEls[idx];
+      const ink = inkOf(el);
+      const thumb = el.classList.contains("p-accent") ? "var(--thumb-on-accent)" : "var(--accent)";
+      root.style.setProperty("--strip-bg", stripSurface(el.className).bg);
+      followEls.forEach((f) => {
+        f.style.setProperty("--ui-a", ink);
+        f.style.setProperty("--ui-b", ink);
+        f.style.setProperty("--ui-cut", "0px");
+        f.style.setProperty("--thumb-a", thumb);
+        f.style.setProperty("--thumb-b", thumb);
+      });
+    };
+
+    let lastIdx = -1;
+    const update = () => {
+      const stripH = parseFloat(getComputedStyle(root).getPropertyValue("--strip-h")) || 56;
+      const idx = panelUnderStrip(panelEls.map((el) => el.getBoundingClientRect()), stripH / 2);
+      if (idx === lastIdx) return;
+      lastIdx = idx;
+      paintStrip(idx);
+      setActive(idx);
+    };
+
+    // La franja es la banda superior del viewport: se observa esa banda, no el scroll
+    let stripIO;
+    const observeStrip = () => {
+      stripIO?.disconnect();
+      const stripH = parseFloat(getComputedStyle(root).getPropertyValue("--strip-h")) || 56;
+      stripIO = new IntersectionObserver(update, {
+        rootMargin: `0px 0px ${-(window.innerHeight - stripH)}px 0px`,
+        threshold: [0, 1],
+      });
+      panelEls.forEach((el) => stripIO.observe(el));
+    };
+    observeStrip();
+    window.addEventListener("resize", observeStrip);
+
+    // Reveal: fade simple al entrar en el viewport (una sola vez)
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in-view");
+        revealIO.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    track.querySelectorAll(".reveal").forEach((el) => revealIO.observe(el));
+
+    // Llegada desde el switch de idioma: el hash trae la sección
+    const hashIdx = panelIndexFromHash(window.location.hash);
+    if (hashIdx >= 0) {
+      panelEls[hashIdx].scrollIntoView({ behavior: "auto", block: "start" });
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    update();
+
+    return () => {
+      stripIO.disconnect();
+      revealIO.disconnect();
+      window.removeEventListener("resize", observeStrip);
+      root.style.removeProperty("--strip-bg");
+    };
+  };
+
+  // Escritorio: motor horizontal. Layout effect: al llegar con #panel (cambio de idioma) el
+  // track se posiciona antes del primer paint, sin mostrar un frame del hero.
+  const mountHorizontal = () => {
     const track = trackRef.current;
     const spacer = spacerRef.current;
-    if (!track || !spacer) return;
+    if (!track || !spacer) return undefined;
+    modeRef.current = "horizontal";
 
     const panelEls = Array.from(track.querySelectorAll("[data-d-panel]"));
     const motionQuery = reducedMotionQuery();
@@ -318,10 +408,37 @@ const PortfolioShell = () => {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchcancel", onTouchEnd);
+      // Al pasar a columna el CSS manda: nada de lo que dejó el motor puede quedar inline
+      track.style.transform = "";
+      spacer.style.height = "";
+      panelEls.forEach((el) => {
+        el.style.removeProperty("--d");
+        el.removeAttribute("inert");
+      });
+    };
+  };
+
+  // La query decide el modo; si cambia (rotación, resize) se desmonta uno y se monta el otro
+  useIsomorphicLayoutEffect(() => {
+    const mql = window.matchMedia(COLUMN_QUERY);
+    let cleanup = mql.matches ? mountColumn() : mountHorizontal();
+    const onChange = () => {
+      cleanup?.();
+      cleanup = mql.matches ? mountColumn() : mountHorizontal();
+    };
+    mql.addEventListener("change", onChange);
+    return () => {
+      mql.removeEventListener("change", onChange);
+      cleanup?.();
     };
   }, []);
 
   const goTo = (index) => {
+    if (modeRef.current === "column") {
+      const el = trackRef.current?.querySelectorAll("[data-d-panel]")[index];
+      el?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+      return;
+    }
     const vh = window.innerHeight;
     const maxScroll = Math.max(1, (N - 1) * vh * 1.08);
     window.scrollTo({ top: (index / (N - 1)) * maxScroll, behavior: scrollBehavior() });
@@ -332,6 +449,9 @@ const PortfolioShell = () => {
       <SkipLink targetId={STAGE_ID} label={t("A11y.skip")} />
 
       {/* El chrome va antes del stage en el DOM: Tab llega primero a la navegación */}
+      {/* Franja fija de móvil: fondo que sigue a la sección de abajo (en escritorio no se muestra) */}
+      <div className="strip" aria-hidden="true" />
+
       {/* Logo — top left */}
       <div className="frame frame--tl">
         <a href="#" onClick={(e) => { e.preventDefault(); goTo(0); }} className="sig ui-ink" data-ui-follow>

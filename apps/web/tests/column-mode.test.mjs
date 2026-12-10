@@ -102,3 +102,8 @@ test('T-033: desktop sin scripting apila los panels (el track horizontal no se m
   assert.match(b, /#track\s*\{[^}]*display:\s*block/);
   assert.match(b, /\.panel\s*\{[^}]*height:\s*auto/);
 });
+
+test('T-033 QA#1: sin scripting el chrome (logo + switch) no queda fijo sobre paneles oscuros', () => {
+  const b = mediaBlock('(scripting: none) and (min-width: 769px) and (min-height: 501px)');
+  assert.match(b, /\.frame--tl,\s*\.frame--tr\s*\{[^}]*position:\s*absolute/);
+});

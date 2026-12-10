@@ -1439,4 +1439,6 @@ a.work-row:hover .work-row-title {
   #track { position: static; display: block; height: auto; will-change: auto; }
   .pll-back, .pll-mid, .pll-fore { transform: none; }
   .panel { width: 100%; height: auto; min-height: 100vh; flex: none; }
+  /* Sin JS nadie actualiza --ui-*: el chrome fijo quedaría ink sobre ink en los paneles oscuros. Se queda sobre el hero (paper). */
+  .frame--tl, .frame--tr { position: absolute; }
 }
